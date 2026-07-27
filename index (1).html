@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarjimon — Til tarjima vositasi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#FFFFFF;
+    --ink-2:#EAF6EE;
+    --majolica:#0F6B3C;
+    --turquoise:#2E9E5B;
+    --gold:#22A85E;
+    --ivory:#0B3D26;
+    --terracotta:#1F7A4A;
+    --panel:#F4FBF7;
+    --panel-border:rgba(11,61,38,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(34,168,94,0.18), transparent 45%),
+      radial-gradient(circle at 100% 10%, rgba(15,107,60,0.10), transparent 40%),
+      var(--ink);
+    color:var(--ivory);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:48px 24px 80px;}
+
+  header{margin-bottom:44px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--turquoise);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--gold);
+    display:inline-block;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(32px, 5vw, 52px);
+    line-height:1.05;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    color:var(--gold);
+  }
+  header p{
+    max-width:560px;
+    color:rgba(11,61,38,0.65);
+    font-size:15.5px;
+    line-height:1.6;
+    margin:0;
+  }
+
+  .console{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 30px 60px -30px rgba(11,61,38,0.14);
+  }
+
+  .lang-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:20px;
+  }
+  .lang-select{
+    position:relative;
+    flex:1;
+  }
+  select{
+    width:100%;
+    appearance:none;
+    background:var(--ink-2);
+    border:1px solid var(--panel-border);
+    color:var(--ivory);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:12px 36px 12px 14px;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  select:focus-visible{outline:2px solid var(--turquoise); outline-offset:2px;}
+  .lang-select::after{
+    content:"▾";
+    position:absolute;
+    right:14px; top:50%;
+    transform:translateY(-50%);
+    color:var(--gold);
+    font-size:11px;
+    pointer-events:none;
+  }
+
+  /* Signature element: 8-pointed Silk Road star as the swap control */
+  .star-btn{
+    width:46px; height:46px;
+    flex-shrink:0;
+    background:none;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+  .star-btn:hover{transform:rotate(45deg);}
+  .star-btn.spin{transform:rotate(180deg);}
+  .star-btn svg{width:100%; height:100%;}
+  .star-btn polygon{
+    fill:var(--ink-2);
+    stroke:var(--gold);
+    stroke-width:1.6;
+  }
+  .star-btn:hover polygon{stroke:var(--turquoise);}
+
+  .panels{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--panel-border);
+    border-radius:12px;
+    overflow:hidden;
+    border:1px solid var(--panel-border);
+  }
+  @media (max-width:640px){
+    .panels{grid-template-columns:1fr;}
+  }
+  .panel{
+    background:var(--ink-2);
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    min-height:220px;
+  }
+  .panel-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:rgba(11,61,38,0.45);
+    margin-bottom:10px;
+  }
+  textarea{
+    flex:1;
+    resize:none;
+    background:transparent;
+    border:none;
+    color:var(--ivory);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    outline:none;
+  }
+  textarea::placeholder{color:rgba(11,61,38,0.28);}
+  .output-text{
+    flex:1;
+    font-size:16px;
+    line-height:1.55;
+    color:var(--ivory);
+    white-space:pre-wrap;
+  }
+  .output-text.placeholder{color:rgba(11,61,38,0.28);}
+
+  .panel-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid var(--panel-border);
+  }
+  .char-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:rgba(11,61,38,0.4);
+  }
+  .icon-btn{
+    background:none;
+    border:none;
+    color:rgba(11,61,38,0.55);
+    cursor:pointer;
+    padding:4px 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.05em;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    border-radius:6px;
+    transition:color 0.2s, background 0.2s;
+  }
+  .icon-btn:hover{color:var(--turquoise); background:rgba(34,168,94,0.08);}
+  .icon-btn:disabled{opacity:0.3; cursor:default;}
+  .icon-btn:disabled:hover{color:rgba(11,61,38,0.55); background:none;}
+
+  .action-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:22px;
+    gap:16px;
+  }
+  .translate-btn{
+    background:linear-gradient(135deg, var(--turquoise), var(--majolica));
+    border:none;
+    color:#FFFFFF;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    padding:13px 28px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:transform 0.15s, box-shadow 0.15s;
+    box-shadow:0 10px 24px -8px rgba(34,168,94,0.5);
+  }
+  .translate-btn:hover{transform:translateY(-1px);}
+  .translate-btn:active{transform:translateY(0);}
+  .translate-btn:disabled{opacity:0.5; cursor:default; transform:none;}
+  .status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:rgba(11,61,38,0.5);
+    min-height:16px;
+  }
+  .status.error{color:var(--majolica); font-weight:600;}
+
+  footer{
+    margin-top:36px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:rgba(11,61,38,0.35);
+    text-align:center;
+  }
+
+  /* Header layout + language switcher */
+  .top-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .lang-switch{
+    display:flex;
+    gap:6px;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:10px;
+    padding:4px;
+    flex-shrink:0;
+  }
+  .lang-switch button{
+    background:none;
+    border:none;
+    color:rgba(11,61,38,0.55);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.04em;
+    padding:7px 12px;
+    border-radius:7px;
+    cursor:pointer;
+    transition:background 0.2s, color 0.2s;
+  }
+  .lang-switch button:hover{color:var(--ivory);}
+  .lang-switch button.active{
+    background:linear-gradient(135deg, var(--turquoise), var(--majolica));
+    color:#FFFFFF;
+  }
+
+  /* Developer credit block */
+  .developer-block{
+    margin-top:56px;
+    padding-top:32px;
+    border-top:1px solid var(--panel-border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    text-align:left;
+  }
+  .developer-photo{
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--gold);
+    background:var(--ink-2);
+    flex-shrink:0;
+  }
+  .developer-photo-fallback{
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    border:2px solid var(--gold);
+    background:var(--ink-2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    color:var(--gold);
+    flex-shrink:0;
+  }
+  .developer-info .dev-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--turquoise);
+    margin-bottom:4px;
+  }
+  .developer-info .dev-name{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+    color:var(--ivory);
+    margin-bottom:6px;
+  }
+  .developer-info .dev-contact{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+  .developer-info .dev-contact a{
+    color:var(--gold);
+    text-decoration:none;
+    border-bottom:1px solid rgba(15,107,60,0.4);
+  }
+  .developer-info .dev-contact a:hover{
+    color:var(--turquoise);
+    border-bottom-color:var(--turquoise);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .star-btn, .translate-btn{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top-row">
+      <div>
+        <div class="eyebrow" id="txt-eyebrow">Karvon yo'li · Tarjima ustaxonasi</div>
+        <h1 id="txt-title">Til bilan til <em>o'rtasidagi</em> ko'prik</h1>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Sahifa tili">
+        <button data-ui-lang="en">EN</button>
+        <button data-ui-lang="uz" class="active">UZ</button>
+        <button data-ui-lang="ko">한국어</button>
+      </div>
+    </div>
+    <p id="txt-desc">Matnni kiriting, tillarni tanlang va bir zumda tarjimasini oling. Ikki panel — ikki dunyo, ular orasidagi yulduz esa ularni bog'laydi.</p>
+  </header>
+
+  <div class="console">
+    <div class="lang-row">
+      <div class="lang-select">
+        <select id="sourceLang" aria-label="Manba til">
+          <option value="auto">Aniqlansin</option>
+          <option value="uz">O'zbekcha</option>
+          <option value="en">Inglizcha</option>
+          <option value="ru">Ruscha</option>
+          <option value="ko">Koreyscha</option>
+          <option value="tr">Turkcha</option>
+          <option value="ar">Arabcha</option>
+        </select>
+      </div>
+
+      <button class="star-btn" id="swapBtn" aria-label="Tillarni almashtirish" title="Tillarni almashtirish">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,4 61,32 90,25 68,46 96,55 66,58 78,86 52,68 40,96 36,66 8,74 30,52 4,42 34,38 22,10 48,30"/>
+        </svg>
+      </button>
+
+      <div class="lang-select">
+        <select id="targetLang" aria-label="Maqsad til">
+          <option value="en">Inglizcha</option>
+          <option value="uz">O'zbekcha</option>
+          <option value="ru">Ruscha</option>
+          <option value="ko">Koreyscha</option>
+          <option value="tr">Turkcha</option>
+          <option value="ar">Arabcha</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-label" id="txt-labelSource">Manba matn</div>
+        <textarea id="sourceText" placeholder="Tarjima qilinadigan matnni shu yerga yozing..." maxlength="4000"></textarea>
+        <div class="panel-footer">
+          <span class="char-count" id="sourceCount">0 / 4000</span>
+          <button class="icon-btn" id="listenSource" title="Ovozli o'qish">🔊 <span id="txt-listen1">Tinglash</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-label" id="txt-labelOutput">Tarjima</div>
+        <div class="output-text placeholder" id="outputText">Tarjima shu yerda chiqadi...</div>
+        <div class="panel-footer">
+          <span class="char-count" id="outputCount"></span>
+          <div style="display:flex; gap:4px;">
+            <button class="icon-btn" id="listenOutput" title="Ovozli o'qish" disabled>🔊 <span id="txt-listen2">Tinglash</span></button>
+            <button class="icon-btn" id="copyBtn" title="Nusxa olish" disabled>⧉ <span id="txt-copy">Nusxa</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="translate-btn" id="translateBtn">Tarjima qilish</button>
+      <span class="status" id="statusMsg"></span>
+    </div>
+  </div>
+
+  <div class="developer-block">
+    <!-- Rasm: shu papkaga "developer.jpg" nomli rasm qo'shsangiz, avtomatik ko'rinadi -->
+    <img src="developer.jpg" alt="Tojiboev Ikromjon" class="developer-photo"
+         onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'developer-photo-fallback',textContent:'TI'}))">
+    <div class="developer-info">
+      <div class="dev-label" id="txt-devLabel">Developer</div>
+      <div class="dev-name">Tojiboev Ikromjon</div>
+      <div class="dev-contact">
+        <span id="txt-devContact">Contact</span>: <a href="mailto:ikromjonkorealife@gmail.com">ikromjonkorealife@gmail.com</a>
+      </div>
+    </div>
+  </div>
+
+  <footer id="txt-footer">index.html · GitHub Pages orqali joylash uchun tayyor · API ulanishi kerak</footer>
+</div>
+
+<script>
+/* ============================================================
+   API ULASH JOYI (BU YERGA O'ZINGIZNI API KALITINGIZNI ULANG)
+   ============================================================
+   translateText() funksiyasi hozircha DEMO rejimida ishlaydi.
+   Haqiqiy tarjima API'siga ulash uchun quyidagi funksiyani
+   o'zgartiring. Uchta variant misoli pastda keltirilgan:
+
+   1) LibreTranslate (bepul, o'z serveringizda yoki libretranslate.com)
+   2) Google Cloud Translation API
+   3) Microsoft Translator API
+
+   Har birida "API_KEY" yoki "ENDPOINT" ni o'zingiznikiga almashtiring.
+   ============================================================ */
+
+async function translateText(text, sourceLang, targetLang) {
+  // ---- VARIANT 1: LibreTranslate misoli ----
+  // const res = await fetch("https://libretranslate.com/translate", {
+  //   method: "POST",
+  //   headers: { "Content-Type": "application/json" },
+  //   body: JSON.stringify({
+  //     q: text,
+  //     source: sourceLang,   // "auto" ham ishlaydi
+  //     target: targetLang,
+  //     api_key: "YOUR_API_KEY" // agar kerak bo'lsa
+  //   })
+  // });
+  // const data = await res.json();
+  // return data.translatedText;
+
+  // ---- VARIANT 2: Google Cloud Translation API misoli ----
+  // const res = await fetch(`https://translation.googleapis.com/language/translate/v2?key=YOUR_API_KEY`, {
+  //   method: "POST",
+  //   headers: { "Content-Type": "application/json" },
+  //   body: JSON.stringify({
+  //     q: text,
+  //     source: sourceLang === "auto" ? undefined : sourceLang,
+  //     target: targetLang,
+  //     format: "text"
+  //   })
+  // });
+  // const data = await res.json();
+  // return data.data.translations[0].translatedText;
+
+  // ---- VARIANT 3: Microsoft Translator API misoli ----
+  // const res = await fetch(
+  //   `https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=${targetLang}`,
+  //   {
+  //     method: "POST",
+  //     headers: {
+  //       "Ocp-Apim-Subscription-Key": "YOUR_API_KEY",
+  //       "Ocp-Apim-Subscription-Region": "YOUR_REGION",
+  //       "Content-Type": "application/json"
+  //     },
+  //     body: JSON.stringify([{ text }])
+  //   }
+  // );
+  // const data = await res.json();
+  // return data[0].translations[0].text;
+
+  // ---- DEMO REJIM (API ulanmaguncha) ----
+  await new Promise(r => setTimeout(r, 600));
+  throw new Error("DEMO_MODE");
+}
+
+/* ============================================================ */
+
+const sourceText = document.getElementById('sourceText');
+const outputText = document.getElementById('outputText');
+const sourceLangSel = document.getElementById('sourceLang');
+const targetLangSel = document.getElementById('targetLang');
+const translateBtn = document.getElementById('translateBtn');
+const swapBtn = document.getElementById('swapBtn');
+const statusMsg = document.getElementById('statusMsg');
+const sourceCount = document.getElementById('sourceCount');
+const outputCount = document.getElementById('outputCount');
+const copyBtn = document.getElementById('copyBtn');
+const listenSource = document.getElementById('listenSource');
+const listenOutput = document.getElementById('listenOutput');
+
+/* ============================================================
+   SAHIFA TILI (UI) — EN / UZ / KO
+   ============================================================ */
+const uiStrings = {
+  uz: {
+    eyebrow: "Karvon yo'li · Tarjima ustaxonasi",
+    title: "Til bilan til <em>o'rtasidagi</em> ko'prik",
+    desc: "Matnni kiriting, tillarni tanlang va bir zumda tarjimasini oling. Ikki panel — ikki dunyo, ular orasidagi yulduz esa ularni bog'laydi.",
+    labelSource: "Manba matn",
+    labelOutput: "Tarjima",
+    placeholderSource: "Tarjima qilinadigan matnni shu yerga yozing...",
+    placeholderOutput: "Tarjima shu yerda chiqadi...",
+    listen: "Tinglash",
+    copy: "Nusxa",
+    translateBtn: "Tarjima qilish",
+    devLabel: "Dasturchi",
+    devContact: "Aloqa",
+    footer: "index.html · GitHub Pages orqali joylash uchun tayyor · API ulanishi kerak"
+  },
+  en: {
+    eyebrow: "Silk Road · Translation Studio",
+    title: "A bridge <em>between</em> languages",
+    desc: "Enter your text, choose the languages, and get an instant translation. Two panels, two worlds, joined by the star between them.",
+    labelSource: "Source text",
+    labelOutput: "Translation",
+    placeholderSource: "Type the text you want to translate...",
+    placeholderOutput: "Your translation will appear here...",
+    listen: "Listen",
+    copy: "Copy",
+    translateBtn: "Translate",
+    devLabel: "Developer",
+    devContact: "Contact",
+    footer: "index.html · ready to deploy on GitHub Pages · needs an API connection"
+  },
+  ko: {
+    eyebrow: "실크로드 · 번역 스튜디오",
+    title: "언어와 언어 <em>사이</em>의 다리",
+    desc: "텍스트를 입력하고 언어를 선택하면 즉시 번역됩니다. 두 개의 패널, 두 개의 세계, 그 사이의 별이 이어줍니다.",
+    labelSource: "원문",
+    labelOutput: "번역문",
+    placeholderSource: "번역할 텍스트를 입력하세요...",
+    placeholderOutput: "번역 결과가 여기에 표시됩니다...",
+    listen: "듣기",
+    copy: "복사",
+    translateBtn: "번역하기",
+    devLabel: "개발자",
+    devContact: "연락처",
+    footer: "index.html · GitHub Pages 배포 준비 완료 · API 연결 필요"
+  }
+};
+
+const langNames = {
+  uz: { auto: "Aniqlansin", uz: "O'zbekcha", en: "Inglizcha", ru: "Ruscha", ko: "Koreyscha", tr: "Turkcha", ar: "Arabcha" },
+  en: { auto: "Detect language", uz: "Uzbek", en: "English", ru: "Russian", ko: "Korean", tr: "Turkish", ar: "Arabic" },
+  ko: { auto: "언어 감지", uz: "우즈베크어", en: "영어", ru: "러시아어", ko: "한국어", tr: "터키어", ar: "아랍어" }
+};
+
+function applyUiLang(lang) {
+  const t = uiStrings[lang];
+  if (!t) return;
+  document.documentElement.lang = lang;
+  document.getElementById('txt-eyebrow').textContent = t.eyebrow;
+  document.getElementById('txt-title').innerHTML = t.title;
+  document.getElementById('txt-desc').textContent = t.desc;
+  document.getElementById('txt-labelSource').textContent = t.labelSource;
+  document.getElementById('txt-labelOutput').textContent = t.labelOutput;
+  document.getElementById('txt-listen1').textContent = t.listen;
+  document.getElementById('txt-listen2').textContent = t.listen;
+  document.getElementById('txt-copy').textContent = t.copy;
+  document.getElementById('translateBtn').textContent = t.translateBtn;
+  document.getElementById('txt-devLabel').textContent = t.devLabel;
+  document.getElementById('txt-devContact').textContent = t.devContact;
+  document.getElementById('txt-footer').textContent = t.footer;
+  const names = langNames[lang];
+  if (names) {
+    document.querySelectorAll('#sourceLang option, #targetLang option').forEach(opt => {
+      if (names[opt.value]) opt.textContent = names[opt.value];
+    });
+  }
+  sourceText.placeholder = t.placeholderSource;
+  if (outputText.classList.contains('placeholder')) {
+    outputText.textContent = t.placeholderOutput;
+  }
+  document.querySelectorAll('.lang-switch button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.uiLang === lang);
+  });
+}
+
+document.querySelectorAll('.lang-switch button').forEach(btn => {
+  btn.addEventListener('click', () => applyUiLang(btn.dataset.uiLang));
+});
+
+/* ============================================================ */
+
+sourceText.addEventListener('input', () => {
+  sourceCount.textContent = `${sourceText.value.length} / 4000`;
+});
+
+swapBtn.addEventListener('click', () => {
+  if (sourceLangSel.value === 'auto') return;
+  swapBtn.classList.add('spin');
+  setTimeout(() => swapBtn.classList.remove('spin'), 500);
+
+  const tmp = sourceLangSel.value;
+  sourceLangSel.value = targetLangSel.value;
+  targetLangSel.value = tmp;
+
+  if (!outputText.classList.contains('placeholder')) {
+    const tmpText = sourceText.value;
+    sourceText.value = outputText.textContent;
+    outputText.textContent = tmpText;
+    sourceCount.textContent = `${sourceText.value.length} / 4000`;
+  }
+});
+
+translateBtn.addEventListener('click', async () => {
+  const text = sourceText.value.trim();
+  if (!text) {
+    statusMsg.textContent = 'Avval matn kiriting.';
+    statusMsg.classList.add('error');
+    return;
+  }
+  statusMsg.classList.remove('error');
+  statusMsg.textContent = 'Tarjima qilinmoqda...';
+  translateBtn.disabled = true;
+
+  try {
+    const result = await translateText(text, sourceLangSel.value, targetLangSel.value);
+    outputText.textContent = result;
+    outputText.classList.remove('placeholder');
+    outputCount.textContent = `${result.length} belgi`;
+    copyBtn.disabled = false;
+    listenOutput.disabled = false;
+    statusMsg.textContent = 'Tayyor.';
+  } catch (err) {
+    if (err.message === 'DEMO_MODE') {
+      statusMsg.textContent = 'API hali ulanmagan — translateText() funksiyasiga qarang.';
+    } else {
+      statusMsg.textContent = 'Xatolik yuz berdi. Qayta urinib ko\'ring.';
+    }
+    statusMsg.classList.add('error');
+  } finally {
+    translateBtn.disabled = false;
+  }
+});
+
+copyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(outputText.textContent);
+    const old = copyBtn.textContent;
+    copyBtn.textContent = '✓ Nusxalandi';
+    setTimeout(() => (copyBtn.textContent = old), 1400);
+  } catch {
+    statusMsg.textContent = 'Nusxa olishning imkoni bo\'lmadi.';
+  }
+});
+
+function speak(text, lang) {
+  if (!('speechSynthesis' in window) || !text) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = lang === 'auto' ? 'en' : lang;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+
+listenSource.addEventListener('click', () => speak(sourceText.value, sourceLangSel.value));
+listenOutput.addEventListener('click', () => speak(outputText.textContent, targetLangSel.value));
+</script>
+</body>
+</html>
