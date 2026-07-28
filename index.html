@@ -381,13 +381,13 @@
     <div class="lang-row">
       <div class="lang-select">
         <select id="sourceLang" aria-label="Manba til">
-          <option value="auto">Aniqlansin</option>
-          <option value="uz">O'zbekcha</option>
+          <option value="uz" selected>O'zbekcha</option>
           <option value="en">Inglizcha</option>
           <option value="ru">Ruscha</option>
           <option value="ko">Koreyscha</option>
           <option value="tr">Turkcha</option>
           <option value="ar">Arabcha</option>
+          <option value="auto">Aniqlansin (ba'zi API'larda)</option>
         </select>
       </div>
 
@@ -398,15 +398,15 @@
       </button>
 
       <div class="lang-select">
-        <select id="sourceLang" aria-label="Manba til">
-          <option value="uz" selected>O'zbekcha</option>
-          <option value="en">Inglizcha</option>
+        <select id="targetLang" aria-label="Maqsad til">
+          <option value="en" selected>Inglizcha</option>
+          <option value="uz">O'zbekcha</option>
           <option value="ru">Ruscha</option>
           <option value="ko">Koreyscha</option>
           <option value="tr">Turkcha</option>
           <option value="ar">Arabcha</option>
-          <option value="auto">Aniqlansin (ba'zi API'larda)</option>
         </select>
+      </div>
     </div>
 
     <div class="panels">
@@ -455,17 +455,12 @@
 
 <script>
 /* ============================================================
-   API ULASH JOYI (BU YERGA O'ZINGIZNI API KALITINGIZNI ULANG)
+   API ULASH JOYI
    ============================================================
-   translateText() funksiyasi hozircha DEMO rejimida ishlaydi.
-   Haqiqiy tarjima API'siga ulash uchun quyidagi funksiyani
-   o'zgartiring. Uchta variant misoli pastda keltirilgan:
-
-   1) LibreTranslate (bepul, o'z serveringizda yoki libretranslate.com)
-   2) Google Cloud Translation API
-   3) Microsoft Translator API
-
-   Har birida "API_KEY" yoki "ENDPOINT" ni o'zingiznikiga almashtiring.
+   Hozir MyMemory API ishlatilmoqda (bepul, kalitsiz).
+   Boshqa API'ga o'tmoqchi bo'lsangiz, translateText()
+   funksiyasi ichini almashtiring. Uchta muqobil misol
+   pastda izoh (comment) sifatida saqlangan.
    ============================================================ */
 
 async function translateText(text, sourceLang, targetLang) {
@@ -477,7 +472,7 @@ async function translateText(text, sourceLang, targetLang) {
   //     q: text,
   //     source: sourceLang,   // "auto" ham ishlaydi
   //     target: targetLang,
-  //     api_key: "https://api.mymemory.translated.net/get?q=Salom&langpair=uz|en&de=ikromjonkorelife@gmail.com" // agar kerak bo'lsa
+  //     api_key: "YOUR_API_KEY" // agar kerak bo'lsa
   //   })
   // });
   // const data = await res.json();
@@ -513,8 +508,7 @@ async function translateText(text, sourceLang, targetLang) {
   // const data = await res.json();
   // return data[0].translations[0].text;
 
-  // ---- DEMO REJIM (API ulanmaguncha) ----
-// ---- MyMemory (bepul, kalitsiz ishlaydi) ----
+  // ---- VARIANT 4: MyMemory (HOZIR ISHLATILMOQDA — kalit kerak emas) ----
   if (sourceLang === "auto") {
     throw new Error("NO_AUTO_DETECT");
   }
@@ -681,7 +675,7 @@ translateBtn.addEventListener('click', async () => {
     if (err.message === 'NO_AUTO_DETECT') {
       statusMsg.textContent = "'Aniqlansin' tanlanganda ishlamaydi — manba tilni aniq tanlang.";
     } else {
-      statusMsg.textContent = 'Xatolik yuz berdi. Qayta urinib ko\'ring.';
+      statusMsg.textContent = 'Xatolik yuz berdi. Internetni tekshirib, qayta urinib ko\'ring.';
     }
     statusMsg.classList.add('error');
   } finally {
