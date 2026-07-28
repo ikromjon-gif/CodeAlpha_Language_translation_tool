@@ -358,6 +358,64 @@
   @media (prefers-reduced-motion: reduce){
     .star-btn, .translate-btn{transition:none;}
   }
+
+  /* ==========================================================================
+     RESPONSIVE — planshet va mobil uchun
+     ========================================================================== */
+  @media (max-width: 768px){
+    .wrap{padding:32px 18px 56px;}
+    header{margin-bottom:32px;}
+    .console{padding:20px;border-radius:16px;}
+    .top-row{gap:12px;}
+    .lang-switch{align-self:flex-start;}
+  }
+
+  @media (max-width: 560px){
+    .top-row{flex-direction:column;align-items:flex-start;}
+    .lang-switch{align-self:flex-start;}
+    header p{font-size:14.5px;}
+
+    .lang-row{
+      flex-direction:column;
+      align-items:stretch;
+      gap:10px;
+    }
+    .lang-row .star-btn{
+      align-self:center;
+      transform:rotate(90deg);
+      width:38px;height:38px;
+    }
+    .lang-row .star-btn:hover{transform:rotate(135deg);}
+    .lang-row .star-btn.spin{transform:rotate(270deg);}
+
+    .panel{min-height:160px;padding:16px;}
+    textarea, .output-text{font-size:15px;}
+
+    .action-row{
+      flex-direction:column;
+      align-items:stretch;
+      gap:10px;
+    }
+    .translate-btn{width:100%;text-align:center;}
+    .status{text-align:center;}
+
+    .developer-block{
+      flex-direction:column;
+      text-align:center;
+      margin-top:40px;
+      padding-top:24px;
+    }
+    .developer-info{align-items:center;}
+    .developer-info .dev-contact{word-break:break-all;}
+  }
+
+  @media (max-width: 380px){
+    .eyebrow{font-size:10.5px;}
+    h1{font-size:clamp(26px, 8vw, 34px);}
+    .console{padding:16px;}
+    .panel-footer{flex-wrap:wrap;gap:8px;}
+    .icon-btn span{display:none;}
+  }
 </style>
 </head>
 <body>
