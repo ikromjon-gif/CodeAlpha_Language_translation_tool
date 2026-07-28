@@ -591,7 +591,18 @@ async function translateText(text, sourceLang, targetLang) {
     })
     .sort((a, b) => parseFloat(b.match) - parseFloat(a.match))[0];
 
-  return (goodMatch ? goodMatch.translation : data.responseData.translatedText).trim();
+  const rawResult = (goodMatch ? goodMatch.translation : data.responseData.translatedText).trim();
+
+  // MyMemory ba'zan natijani HTML-kodlangan holda qaytaradi
+  // (masalan &#10; — yangi qator, &quot; — qo'shtirnoq, &#39; — apostrof).
+  // Shularni "ochib" (decode qilib), oddiy o'qiladigan matnga aylantiramiz.
+  return decodeHtmlEntities(rawResult);
+}
+
+function decodeHtmlEntities(str) {
+  const textarea = document.createElement('textarea');
+  textarea.innerHTML = str;
+  return textarea.value;
 }
 
 /* ============================================================ */
