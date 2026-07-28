@@ -398,15 +398,15 @@
       </button>
 
       <div class="lang-select">
-        <select id="targetLang" aria-label="Maqsad til">
+        <select id="sourceLang" aria-label="Manba til">
+          <option value="uz" selected>O'zbekcha</option>
           <option value="en">Inglizcha</option>
-          <option value="uz">O'zbekcha</option>
           <option value="ru">Ruscha</option>
           <option value="ko">Koreyscha</option>
           <option value="tr">Turkcha</option>
           <option value="ar">Arabcha</option>
+          <option value="auto">Aniqlansin (ba'zi API'larda)</option>
         </select>
-      </div>
     </div>
 
     <div class="panels">
@@ -477,7 +477,7 @@ async function translateText(text, sourceLang, targetLang) {
   //     q: text,
   //     source: sourceLang,   // "auto" ham ishlaydi
   //     target: targetLang,
-  //     api_key: "YOUR_API_KEY" // agar kerak bo'lsa
+  //     api_key: "https://api.mymemory.translated.net/get?q=Salom&langpair=uz|en&de=ikromjonkorelife@gmail.com" // agar kerak bo'lsa
   //   })
   // });
   // const data = await res.json();
@@ -514,8 +514,18 @@ async function translateText(text, sourceLang, targetLang) {
   // return data[0].translations[0].text;
 
   // ---- DEMO REJIM (API ulanmaguncha) ----
-  await new Promise(r => setTimeout(r, 600));
-  throw new Error("DEMO_MODE");
+// ---- MyMemory (bepul, kalitsiz ishlaydi) ----
+  if (sourceLang === "auto") {
+    throw new Error("NO_AUTO_DETECT");
+  }
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}&de=ikromjonkorealife@gmail.com`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("REQUEST_FAILED");
+  const data = await res.json();
+  if (!data.responseData || data.responseStatus !== 200) {
+    throw new Error("REQUEST_FAILED");
+  }
+  return data.responseData.translatedText;
 }
 
 /* ============================================================ */
@@ -668,8 +678,8 @@ translateBtn.addEventListener('click', async () => {
     listenOutput.disabled = false;
     statusMsg.textContent = 'Tayyor.';
   } catch (err) {
-    if (err.message === 'DEMO_MODE') {
-      statusMsg.textContent = 'API hali ulanmagan — translateText() funksiyasiga qarang.';
+    if (err.message === 'NO_AUTO_DETECT') {
+      statusMsg.textContent = "'Aniqlansin' tanlanganda ishlamaydi — manba tilni aniq tanlang.";
     } else {
       statusMsg.textContent = 'Xatolik yuz berdi. Qayta urinib ko\'ring.';
     }
