@@ -519,7 +519,21 @@ async function translateText(text, sourceLang, targetLang) {
   if (!data.responseData || data.responseStatus !== 200) {
     throw new Error("REQUEST_FAILED");
   }
-  return data.responseData.translatedText;
+
+  // MyMemory ba'zan sifatsiz "community" tarjimasini eng yuqori
+  // o'ringa chiqarib yuboradi (masalan qisqa/keng tarqalgan so'zlarda).
+  // Shuning uchun asosiy javobni emas, "matches" ro'yxatidagi eng
+  // ishonchli (quality va match ballari yuqori) variantni tanlaymiz.
+  const candidates = Array.isArray(data.matches) ? data.matches : [];
+  const goodMatch = candidates
+    .filter(m => {
+      const quality = parseInt(m.quality, 10);
+      const matchScore = parseFloat(m.match);
+      return (isNaN(quality) || quality >= 60) && matchScore >= 0.8 && m.translation;
+    })
+    .sort((a, b) => parseFloat(b.match) - parseFloat(a.match))[0];
+
+  return (goodMatch ? goodMatch.translation : data.responseData.translatedText).trim();
 }
 
 /* ============================================================ */
